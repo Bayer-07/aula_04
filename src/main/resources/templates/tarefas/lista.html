@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{tarefas/fragments/head :: head('Gerenciador de Tarefas')}"></head>
+<body>
+    <div class="container">
+        <h1>Gerenciador de Tarefas</h1>
+
+        <div class="task-counts" style="margin-bottom:10px;">
+            <strong>Pendentes:</strong> <span th:text="${qtdPendentes}">0</span>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <strong>Concluídas:</strong> <span th:text="${qtdConcluidas}">0</span>
+        </div>
+        <a th:href="@{/tarefas/novo}" class="btn btn-primary">Nova Tarefa</a>
+
+        <div style="margin-top: 15px; margin-bottom: 15px;">
+            <a th:href="@{/tarefas}" class="btn btn-secondary">Todas</a>
+            <a th:href="@{/tarefas(status='pendentes')}" class="btn btn-secondary">Pendentes</a>
+            <a th:href="@{/tarefas(status='concluidas')}" class="btn btn-secondary">Concluídas</a>
+        </div>
+
+        <div class="alert alert-success" th:if="${mensagem}">
+            <span th:text="${mensagem}"></span>
+        </div>
+
+        <div class="alert alert-danger" th:if="${mensagemErro}">
+            <span th:text="${mensagemErro}"></span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(tarefas)}" class="empty-message">
+            <p>Nenhuma tarefa cadastrada.</p>
+        </div>
+
+        <table th:if="${!#lists.isEmpty(tarefas)}" class="table">
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Descrição</th>
+                    <th>Status</th>
+                    <th>Data Criação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="tarefa : ${tarefas}">
+                    <td th:text="${tarefa.titulo}"></td>
+                    <td th:text="${tarefa.descricao}"></td>
+                    <td>
+                        <span th:if="${tarefa.concluida}" class="status status-concluida">Concluída</span>
+                        <span th:unless="${tarefa.concluida}" class="status status-pendente">Pendente</span>
+                    </td>
+                    <td th:text="${#temporals.format(tarefa.dataCriacao, 'dd/MM/yyyy')}"></td>
+                    <td class="actions">
+                        <a th:href="@{/tarefas/editar/{id}(id=${tarefa.id})}" class="btn btn-secondary btn-sm">Editar</a>
+
+                        <form th:action="@{/tarefas/excluir/{id}(id=${tarefa.id})}" method="post" style="display:inline;"
+                              onsubmit="return confirm('Tem certeza que deseja excluir esta tarefa?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+                        </form>
+
+                        <a th:href="@{/tarefas/status/{id}(id=${tarefa.id})}" class="btn btn-info btn-sm">Alternar Status</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
